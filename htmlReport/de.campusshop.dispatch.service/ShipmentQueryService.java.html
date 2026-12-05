@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ShipmentQueryService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">test test testing Coverage Results</a> &gt; <a href="index.source.html" class="el_package">de.campusshop.dispatch.service</a> &gt; <span class="el_source">ShipmentQueryService.java</span></div><h1>ShipmentQueryService.java</h1><pre class="source lang-java linenums">package de.campusshop.dispatch.service;
+
+import de.campusshop.dispatch.dto.ShipmentSummary;
+import de.campusshop.dispatch.exception.ShipmentNotFoundException;
+import de.campusshop.dispatch.mapper.ManifestMapper;
+import de.campusshop.dispatch.model.ShipmentItem;
+import de.campusshop.dispatch.repository.ManifestArchive;
+import de.campusshop.dispatch.repository.ShipmentRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+/**
+ * Read and delete operations on registered shipments. Unknown shipments end in
+ * {@code ShipmentNotFoundException} (404).
+ *
+ * &lt;p&gt;TODO (student): implement the four methods and document your deletion policy here — POLICY IS HARD DELETE
+ * CW2 spec §2.1.
+ */
+@Service
+public class ShipmentQueryService {
+
+<span class="fc" id="L25">    private static final Logger log = LoggerFactory.getLogger(ShipmentQueryService.class);</span>
+
+    private final ShipmentRepository shipments;
+    private final ManifestArchive archive;
+    private final ManifestMapper mapper;
+
+<span class="fc" id="L31">    public ShipmentQueryService(ShipmentRepository shipments, ManifestArchive archive, ManifestMapper mapper) {</span>
+<span class="fc" id="L32">        this.shipments = shipments;</span>
+<span class="fc" id="L33">        this.archive = archive;</span>
+<span class="fc" id="L34">        this.mapper = mapper;</span>
+<span class="fc" id="L35">    }</span>
+
+    public ShipmentSummary find(String shipmentRef) {
+        // TODO: implement
+<span class="fc" id="L39">        ShipmentItem item = shipments.get(shipmentRef).orElseThrow(() -&gt; new ShipmentNotFoundException(shipmentRef));</span>
+
+<span class="fc" id="L41">        return mapper.toSummary(item);</span>
+    }
+
+    /** Oldest dispatchDate first. */
+    public List&lt;ShipmentSummary&gt; listByCarrier(String carrierId) {
+        // TODO: implement
+<span class="fc" id="L47">        List&lt;ShipmentItem&gt; carrierList = shipments.listByCarrier(carrierId);</span>
+
+<span class="fc" id="L49">        return carrierList.stream().map(mapper::toSummary).toList();</span>
+    }
+
+    /** The archived manifest bytes. */
+    public byte[] manifest(String shipmentRef) {
+        // TODO: implement
+<span class="fc" id="L55">        ShipmentItem item = shipments.get(shipmentRef).orElseThrow(() -&gt;  new ShipmentNotFoundException(shipmentRef));</span>
+
+<span class="pc" id="L57">        byte[] maniByte = archive.fetch(item.manifestKey()).orElseThrow(() -&gt;  new ShipmentNotFoundException(shipmentRef));</span>
+<span class="fc" id="L58">        return maniByte;</span>
+    }
+
+    public void delete(String shipmentRef) {
+        // TODO: implement
+<span class="pc" id="L63">        ShipmentItem item = shipments.get(shipmentRef).orElseThrow(() -&gt;  new ShipmentNotFoundException(shipmentRef));</span>
+
+<span class="fc" id="L65">        shipments.remove(shipmentRef);</span>
+
+<span class="fc" id="L67">        archive.remove(item.manifestKey());</span>
+<span class="fc" id="L68">        log.info(&quot;Deleted shipment shipmentRef={}&quot;, shipmentRef);</span>
+<span class="fc" id="L69">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

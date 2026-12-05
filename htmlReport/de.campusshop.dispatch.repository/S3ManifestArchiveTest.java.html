@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>S3ManifestArchiveTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">test test testing Coverage Results</a> &gt; <a href="index.source.html" class="el_package">de.campusshop.dispatch.repository</a> &gt; <span class="el_source">S3ManifestArchiveTest.java</span></div><h1>S3ManifestArchiveTest.java</h1><pre class="source lang-java linenums">package de.campusshop.dispatch.repository;
+
+
+import de.campusshop.dispatch.config.DispatchProperties;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.junit.jupiter.MockitoExtension;
+import software.amazon.awssdk.core.ResponseBytes;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
+import software.amazon.awssdk.services.s3.model.GetObjectResponse;
+import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Optional;
+
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
+import static org.assertj.core.api.AssertionsForClassTypes.not;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.willThrow;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+<span class="fc" id="L35">public class S3ManifestArchiveTest {</span>
+    private String bucket;
+    private S3Client s3;
+    private S3ManifestArchive archive;
+
+    @BeforeEach
+    public void setup() {
+<span class="fc" id="L42">        s3 = mock(S3Client.class);</span>
+<span class="fc" id="L43">        bucket = &quot;test_bucket&quot;;</span>
+<span class="fc" id="L44">        DispatchProperties testProperties = new DispatchProperties(</span>
+                new DispatchProperties.Archive(bucket),
+                null,
+                null
+        );
+
+<span class="fc" id="L50">        archive =  new S3ManifestArchive(s3, testProperties);</span>
+<span class="fc" id="L51">    }</span>
+
+    @Test
+    public void fetchFailNormal() {
+<span class="fc" id="L55">        String key = &quot;non-existent-key&quot;;</span>
+<span class="fc" id="L56">        Optional&lt;byte[]&gt; testResponse = archive.fetch(key);</span>
+<span class="fc" id="L57">        assertEquals(Optional.empty(), testResponse);</span>
+<span class="fc" id="L58">    }</span>
+
+    @Test
+    public void fetchPass(){
+<span class="fc" id="L62">        String key = &quot;non-existent-key&quot;;</span>
+<span class="fc" id="L63">        GetObjectResponse testGetResponse = GetObjectResponse.builder()</span>
+<span class="fc" id="L64">                .acceptRanges(&quot;bytes&quot;)</span>
+<span class="fc" id="L65">                .lastModified(Instant.now())</span>
+<span class="fc" id="L66">                .contentLength(38l)</span>
+<span class="fc" id="L67">                .eTag(&quot;fab88ab08ad0dsadsadsad30c7320bb8&quot;)</span>
+<span class="fc" id="L68">                .contentType(&quot;text/plain&quot;)</span>
+<span class="fc" id="L69">                .serverSideEncryption(&quot;AES256&quot;)</span>
+<span class="fc" id="L70">                .metadata(new HashMap&lt;&gt;())</span>
+<span class="fc" id="L71">                .build();</span>
+
+<span class="fc" id="L73">        byte[] responseBytes = &quot;0x546869732069732066726fasdbnjasnfjfnsafa4b726973686e61&quot;.getBytes(StandardCharsets.UTF_8);</span>
+<span class="fc" id="L74">        ResponseBytes&lt;GetObjectResponse&gt; getObjectResponseResponseBytes = ResponseBytes.fromByteArray(testGetResponse, responseBytes);</span>
+
+<span class="fc" id="L76">        when( s3.getObjectAsBytes(any(GetObjectRequest.class))).thenReturn(getObjectResponseResponseBytes);</span>
+
+<span class="fc" id="L78">        Optional&lt;byte[]&gt; testReturn = archive.fetch(key);</span>
+<span class="fc" id="L79">        assertTrue(testReturn.isPresent());</span>
+<span class="fc" id="L80">    }</span>
+
+    @Test
+    public void removeFail(){
+<span class="fc" id="L84">        String key = &quot;non-existent-key&quot;;</span>
+<span class="fc" id="L85">        DeleteObjectRequest testReq = DeleteObjectRequest.builder().bucket(bucket).key(key).build();</span>
+<span class="fc" id="L86">        when(s3.deleteObject(testReq)).thenThrow(RuntimeException.class);</span>
+<span class="pc" id="L87">        assertThatThrownBy(() -&gt; archive.remove(key)).isInstanceOf(RuntimeException.class);</span>
+<span class="fc" id="L88">    }</span>
+
+    @Test
+    public void put() throws IOException {
+<span class="fc" id="L92">        byte[] testManifest = &quot;&quot;&quot;</span>
+                {
+                  &quot;manifestNo&quot;: &quot;4b1d2c3e-5f60-4a71-8b92-a3b4c5d6e7f8&quot;,
+                  &quot;carrier&quot;: { &quot;carrierId&quot;: &quot;{{carrierId}}&quot;, &quot;name&quot;: &quot;Campus Couriers&quot;, &quot;contactEmail&quot;: &quot;ops@campus-couriers.example&quot; },
+                  &quot;dispatchDate&quot;: &quot;2026-11-20&quot;,
+                  &quot;originWarehouse&quot;: &quot;EDI-01&quot;,
+                  &quot;parcels&quot;: [
+                    { &quot;tariffCode&quot;: &quot;TRF-1&quot;, &quot;weightKg&quot;: 2.5 },
+                    { &quot;tariffCode&quot;: &quot;TRF-2&quot;, &quot;weightKg&quot;: 0.8 }
+                  ],
+                  &quot;carrierInternalNotes&quot;: &quot;must be preserved in the archived manifest&quot;
+                }
+<span class="fc" id="L104">                &quot;&quot;&quot;.getBytes(StandardCharsets.UTF_8);</span>
+
+<span class="fc" id="L106">        archive.archive(&quot;some-random-key&quot;, testManifest);</span>
+
+<span class="fc" id="L108">        var requestCaptor = ArgumentCaptor.forClass(PutObjectRequest.class);</span>
+<span class="fc" id="L109">        var bodyCaptor = ArgumentCaptor.forClass(RequestBody.class);</span>
+
+<span class="fc" id="L111">        verify(s3).putObject(requestCaptor.capture(), bodyCaptor.capture());</span>
+
+<span class="fc" id="L113">        PutObjectRequest testReq = requestCaptor.getValue();</span>
+
+<span class="fc" id="L115">        assertEquals(&quot;test_bucket&quot;, testReq.bucket());</span>
+<span class="fc" id="L116">        assertEquals(&quot;some-random-key&quot;, testReq.key());</span>
+<span class="fc" id="L117">        assertEquals(&quot;application/json&quot;, testReq.contentType());</span>
+
+<span class="fc" id="L119">         try (InputStream stream = bodyCaptor.getValue().contentStreamProvider().newStream()){</span>
+             //assertThat(stream.readAllBytes()).containsExactly(testManifest);
+<span class="fc" id="L121">             assertArrayEquals(testManifest, stream.readAllBytes());</span>
+         }
+<span class="fc" id="L123">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -62,6 +62,7 @@ public class ShipmentRegistrationService {
     public ShipmentRecord register(DispatchManifest manifest, byte[] rawManifest) {
         // TODO: implement
         if(shipments.manifestExists(manifest.manifestNo())){
+            log.error("Manifest number already exists, manifestNo={}", manifest.manifestNo());
             throw new DuplicateManifestException(manifest.manifestNo());
         }
         String shipmentRef = UUID.randomUUID().toString();
@@ -69,6 +70,7 @@ public class ShipmentRegistrationService {
         String carrierId = manifest.carrier().carrierId();
         String manifestKey = ManifestKeys.keyFor(carrierId, shipmentRef);
         archive.archive(manifestKey,  rawManifest);
+        log.info("Stored raw manifest with key {}", manifestKey);
         LocalDate dispatchDate = manifest.dispatchDate();
 
         List<ParcelDto> manParcels = manifest.parcels();
@@ -109,6 +111,7 @@ public class ShipmentRegistrationService {
         }catch (RuntimeException e){
             try{
                 archive.remove(manifestKey);
+                log.info("Stored raw manifest with key {} removed", manifestKey);
             } catch (RuntimeException f){
                 log.error("could not remove manifest key {}", manifestKey);
             }

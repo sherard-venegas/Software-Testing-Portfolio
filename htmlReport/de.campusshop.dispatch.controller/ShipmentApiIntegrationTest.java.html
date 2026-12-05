@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ShipmentApiIntegrationTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">test test testing Coverage Results</a> &gt; <a href="index.source.html" class="el_package">de.campusshop.dispatch.controller</a> &gt; <span class="el_source">ShipmentApiIntegrationTest.java</span></div><h1>ShipmentApiIntegrationTest.java</h1><pre class="source lang-java linenums">package de.campusshop.dispatch.controller;
+
+import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * Drives the whole API in-process with the {@code inmemory} profile (in-memory S3 and DynamoDB
+ * replacements) and simulated tariffs, so no Docker is needed.
+ */
+@SpringBootTest(properties = &quot;tariff-service.mode=simulation&quot;)
+@ActiveProfiles(&quot;inmemory&quot;)
+@AutoConfigureMockMvc
+<span class="fc" id="L27">class ShipmentApiIntegrationTest {</span>
+
+    @Autowired
+    private MockMvc mvc;
+
+    @Test
+    void healthIsUp() throws Exception {
+<span class="fc" id="L34">        mvc.perform(get(&quot;/actuator/health&quot;)).andExpect(status().isOk());</span>
+<span class="fc" id="L35">    }</span>
+
+    @Test
+    //@Disabled(&quot;TODO: implement&quot;)
+    void registerReadListAndDelete() throws Exception {
+        // TODO: POST /dispatch/manifests (201), then GET /shipments/{ref}, GET /shipments/{ref}/manifest,
+        //       GET /carriers/{carrierId}/shipments and DELETE /shipments/{ref}; finally expect 404
+<span class="fc" id="L42">        String test_JO = &quot;&quot;&quot;</span>
+                {
+                  &quot;manifestNo&quot;: &quot;3d2b2c5e-6e63-5e89-6d71-e7d7a6b1c5e8&quot;,
+                  &quot;carrier&quot;: { &quot;carrierId&quot;: &quot;9c8b7a65-4d3e-4f21-9a0b-1c2d3e4f5a6b&quot;, &quot;name&quot;: &quot;Jenna Ortega&quot;, &quot;contactEmail&quot;: &quot;JenOrtega1990@gmil.com&quot; },
+                  &quot;dispatchDate&quot;: &quot;2026-11-19&quot;,
+                  &quot;originWarehouse&quot;: &quot;EDI-01&quot;,
+                  &quot;parcels&quot;: [ { &quot;tariffCode&quot;: &quot;TRF-1&quot;, &quot;weightKg&quot;: 500 } ]
+                }
+                &quot;&quot;&quot;;
+
+<span class="fc" id="L52">        MvcResult ret = mvc.perform(post(&quot;/dispatch/manifests&quot;)</span>
+<span class="fc" id="L53">                .contentType(MediaType.APPLICATION_JSON)</span>
+<span class="fc" id="L54">                .content(test_JO))</span>
+<span class="fc" id="L55">                .andExpect(status().isCreated())</span>
+<span class="fc" id="L56">                .andExpect(jsonPath(&quot;$.manifestNo&quot;).value(&quot;3d2b2c5e-6e63-5e89-6d71-e7d7a6b1c5e8&quot;))</span>
+<span class="fc" id="L57">                .andReturn();</span>
+
+        //making sure that the appropriate status codes are being returned before and after a delete
+<span class="fc" id="L60">        String shipment = JsonPath.read(ret.getResponse().getContentAsString(), &quot;$.shipmentRef&quot;);</span>
+<span class="fc" id="L61">        String uriFroShip = String.format(&quot;/shipments/%s&quot;, shipment);</span>
+<span class="fc" id="L62">        String uriToManiSR = String.format(&quot;/shipments/%s/manifest&quot;, shipment);</span>
+
+<span class="fc" id="L64">        mvc.perform(get(uriFroShip)).andExpect(status().isOk());</span>
+<span class="fc" id="L65">        mvc.perform(get(uriToManiSR)).andExpect(status().isOk());</span>
+
+<span class="fc" id="L67">        String carrierId = JsonPath.read(ret.getResponse().getContentAsString(), &quot;$.carrierId&quot;);</span>
+<span class="fc" id="L68">        String uriToCar = String.format(&quot;/carriers/%s/shipments&quot;, carrierId);</span>
+
+<span class="fc" id="L70">        mvc.perform(get(uriToCar)).andExpect(status().isOk());</span>
+
+<span class="fc" id="L72">        mvc.perform(delete(uriFroShip)).andExpect(status().isNoContent());//204 for hard delete policy</span>
+
+<span class="fc" id="L74">        mvc.perform(get(uriFroShip)).andExpect(status().isNotFound());//should be 404 as the shipment should not be found</span>
+<span class="fc" id="L75">        mvc.perform(get(uriToManiSR)).andExpect(status().isNotFound());//as it has been deleted</span>
+<span class="fc" id="L76">    }</span>
+
+    @Test
+    //@Disabled(&quot;TODO: implement&quot;)
+    void invalidManifestsAreRejected() throws Exception{
+        // TODO: missing carrier.carrierId, invalid contactEmail, empty parcels, weightKg &lt;= 0 -&gt; 400
+        //Some of these tests are done with the same manifest number, this is due to the fact that if it was writing
+        //With DynamoDB and S3 client, it would cause an error of getting a duplicate manifest number
+
+        //INVALID CARRIER ID(null)
+<span class="fc" id="L86">        String test_SM = &quot;&quot;&quot;</span>
+                {
+                  &quot;manifestNo&quot;: &quot;3d2b2c5e-6e63-5e89-6d71-e7d7a6b1c5e8&quot;,
+                  &quot;carrier&quot;: { &quot;carrierId&quot;: null, &quot;name&quot;: &quot;Steve Minecraft&quot;, &quot;contactEmail&quot;: &quot;SteveM34867@gmail.com&quot; },
+                  &quot;dispatchDate&quot;: &quot;2026-11-19&quot;,
+                  &quot;originWarehouse&quot;: &quot;EDI-01&quot;,
+                  &quot;parcels&quot;: [ { &quot;tariffCode&quot;: &quot;TRF-1&quot;, &quot;weightKg&quot;: 20 } ]
+                }
+                &quot;&quot;&quot;;
+
+<span class="fc" id="L96">        mvc.perform(post(&quot;/dispatch/manifests&quot;)</span>
+<span class="fc" id="L97">                        .contentType(MediaType.APPLICATION_JSON)</span>
+<span class="fc" id="L98">                        .content(test_SM))</span>
+<span class="fc" id="L99">                .andExpect(status().isBadRequest());</span>
+
+        //INVALID CONTACT EMAIL
+<span class="fc" id="L102">        String test_ST = &quot;&quot;&quot;</span>
+                {
+                  &quot;manifestNo&quot;: &quot;3d2b2c5e-6e63-5e89-6d71-e7d7a6b1c5e8&quot;,
+                  &quot;carrier&quot;: { &quot;carrierId&quot;: &quot;9c8b7a65-4d3e-4f21-9a0b-1c2d3e4f5a6b&quot;, &quot;name&quot;: &quot;Steve Todd&quot;, &quot;contactEmail&quot;: null },
+                  &quot;dispatchDate&quot;: &quot;2026-11-19&quot;,
+                  &quot;originWarehouse&quot;: &quot;EDI-01&quot;,
+                  &quot;parcels&quot;: [ { &quot;tariffCode&quot;: &quot;TRF-2&quot;, &quot;weightKg&quot;: 20 } ]
+                }
+                &quot;&quot;&quot;;
+
+<span class="fc" id="L112">        mvc.perform(post(&quot;/dispatch/manifests&quot;)</span>
+<span class="fc" id="L113">                        .contentType(MediaType.APPLICATION_JSON)</span>
+<span class="fc" id="L114">                        .content(test_ST))</span>
+<span class="fc" id="L115">                .andExpect(status().isBadRequest());</span>
+
+        //NO PARCELS TEST
+<span class="fc" id="L118">        String test_MG = &quot;&quot;&quot;</span>
+                {
+                  &quot;manifestNo&quot;: &quot;3d2d2c5e-6e63-5e89-6d71-e7d7a6b1c5e8&quot;,
+                  &quot;carrier&quot;: { &quot;carrierId&quot;: &quot;9c8b7a65-4d3e-4f21-9a0b-1c2d3e4f5a6b&quot;, &quot;name&quot;: &quot;Michael Glienecke&quot;, &quot;contactEmail&quot;: &quot;MichaelG123@gmail.com&quot; },
+                  &quot;dispatchDate&quot;: &quot;2026-11-19&quot;,
+                  &quot;originWarehouse&quot;: &quot;EDI-01&quot;,
+                  &quot;parcels&quot;: []
+                }
+                &quot;&quot;&quot;;
+
+<span class="fc" id="L128">        mvc.perform(post(&quot;/dispatch/manifests&quot;)</span>
+<span class="fc" id="L129">                        .contentType(MediaType.APPLICATION_JSON)</span>
+<span class="fc" id="L130">                        .content(test_MG))</span>
+<span class="fc" id="L131">                .andExpect(status().isBadRequest());</span>
+
+        //0 WEIGHT TEST
+<span class="fc" id="L134">        String test_MS = &quot;&quot;&quot;</span>
+                {
+                  &quot;manifestNo&quot;: &quot;3d2d1c5e-6e63-5e89-6d71-e7d7a6b1c5e8&quot;,
+                  &quot;carrier&quot;: { &quot;carrierId&quot;: &quot;9c8b7a65-4d4e-4f21-9a0b-1c2d3e4f5a6b&quot;, &quot;name&quot;: &quot;Michael Smith&quot;, &quot;contactEmail&quot;: &quot;MichaelS123@gmail.com&quot; },
+                  &quot;dispatchDate&quot;: &quot;2026-11-19&quot;,
+                  &quot;originWarehouse&quot;: &quot;EDI-01&quot;,
+                  &quot;parcels&quot;: [ { &quot;tariffCode&quot;: &quot;TRF-4&quot;, &quot;weightKg&quot;: 0 } ]
+                }
+                &quot;&quot;&quot;;
+
+<span class="fc" id="L144">        mvc.perform(post(&quot;/dispatch/manifests&quot;)</span>
+<span class="fc" id="L145">                        .contentType(MediaType.APPLICATION_JSON)</span>
+<span class="fc" id="L146">                        .content(test_MS))</span>
+<span class="fc" id="L147">                .andExpect(status().isBadRequest());</span>
+
+        //LESS THAN 0 WEIGHT TEST
+<span class="fc" id="L150">        String test_ME = &quot;&quot;&quot;</span>
+                {
+                  &quot;manifestNo&quot;: &quot;3d2d1c5e-6e63-5e89-6d71-e7d7a6b1c5e8&quot;,
+                  &quot;carrier&quot;: { &quot;carrierId&quot;: &quot;9c8b7a65-4d4e-4f21-9a0b-1c2d3e4f5a6b&quot;, &quot;name&quot;: &quot;Maddie Evelyn&quot;, &quot;contactEmail&quot;: &quot;MadEv@gmail.com&quot; },
+                  &quot;dispatchDate&quot;: &quot;2026-11-19&quot;,
+                  &quot;originWarehouse&quot;: &quot;EDI-01&quot;,
+                  &quot;parcels&quot;: [ { &quot;tariffCode&quot;: &quot;TRF-5&quot;, &quot;weightKg&quot;: -1 } ]
+                }
+                &quot;&quot;&quot;;
+
+<span class="fc" id="L160">        mvc.perform(post(&quot;/dispatch/manifests&quot;)</span>
+<span class="fc" id="L161">                        .contentType(MediaType.APPLICATION_JSON)</span>
+<span class="fc" id="L162">                        .content(test_ME))</span>
+<span class="fc" id="L163">                .andExpect(status().isBadRequest());</span>
+
+        //LESS 0 WEIGHT TEST, ONE VALID WEIGHT ITEM FIRST
+<span class="fc" id="L166">        String test_ER = &quot;&quot;&quot;</span>
+                {
+                  &quot;manifestNo&quot;: &quot;3d2d1c5e-6e63-5e89-6d71-e7d7a6b1c5e8&quot;,
+                  &quot;carrier&quot;: { &quot;carrierId&quot;: &quot;9c8b7a65-4d4e-4f21-9a0b-1c2d3e4f5a6b&quot;, &quot;name&quot;: &quot;Evie Read&quot;, &quot;contactEmail&quot;: &quot;ERead@gmail.com&quot; },
+                  &quot;dispatchDate&quot;: &quot;2026-11-19&quot;,
+                  &quot;originWarehouse&quot;: &quot;EDI-01&quot;,
+                  &quot;parcels&quot;: [ { &quot;tariffCode&quot;: &quot;TRF-6&quot;, &quot;weightKg&quot;: 10 }, { &quot;tariffCode&quot;: &quot;TRF-7&quot;, &quot;weightKg&quot;: 0 } ]
+                }
+                &quot;&quot;&quot;;
+
+<span class="fc" id="L176">        mvc.perform(post(&quot;/dispatch/manifests&quot;)</span>
+<span class="fc" id="L177">                        .contentType(MediaType.APPLICATION_JSON)</span>
+<span class="fc" id="L178">                        .content(test_ER))</span>
+<span class="fc" id="L179">                .andExpect(status().isBadRequest());</span>
+
+        //LESS THAN 0 WEIGHT TEST, ONE VALID WEIGHT ITEM FIRST
+<span class="fc" id="L182">        String test_STe = &quot;&quot;&quot;</span>
+                {
+                  &quot;manifestNo&quot;: &quot;3d2d1c5e-6e63-5e89-6d71-e7d7a6b1c5e8&quot;,
+                  &quot;carrier&quot;: { &quot;carrierId&quot;: &quot;9c8b7a65-4d4e-4f21-9a0b-1c2d3e4f5a6b&quot;, &quot;name&quot;: &quot;Steve Ten&quot;, &quot;contactEmail&quot;: &quot;STen@gmail.com&quot; },
+                  &quot;dispatchDate&quot;: &quot;2026-11-19&quot;,
+                  &quot;originWarehouse&quot;: &quot;EDI-01&quot;,
+                  &quot;parcels&quot;: [ { &quot;tariffCode&quot;: &quot;TRF-6&quot;, &quot;weightKg&quot;: 10 }, { &quot;tariffCode&quot;: &quot;TRF-7&quot;, &quot;weightKg&quot;: -1 } ]
+                }
+                &quot;&quot;&quot;;
+
+<span class="fc" id="L192">        mvc.perform(post(&quot;/dispatch/manifests&quot;)</span>
+<span class="fc" id="L193">                        .contentType(MediaType.APPLICATION_JSON)</span>
+<span class="fc" id="L194">                        .content(test_STe))</span>
+<span class="fc" id="L195">                .andExpect(status().isBadRequest());</span>
+<span class="fc" id="L196">    }</span>
+
+    @Test
+    //@Disabled(&quot;TODO: implement&quot;)
+    void duplicateManifestIsAConflict() throws Exception {
+        // TODO: register the same manifestNo twice -&gt; 409 DUPLICATE_MANIFEST
+<span class="fc" id="L202">        String test_MM = &quot;&quot;&quot;</span>
+                {
+                  &quot;manifestNo&quot;: &quot;3d2b2c5e-6e63-5e89-6d71-e7d7a6b1c5e8&quot;,
+                  &quot;carrier&quot;: { &quot;carrierId&quot;: &quot;9c8b7a65-4d3e-4f21-9a0b-1c2d3e4f5a6b&quot;, &quot;name&quot;: &quot;Marshal Mathers&quot;, &quot;contactEmail&quot;: &quot;Eminem1990@gmil.com&quot; },
+                  &quot;dispatchDate&quot;: &quot;2026-11-19&quot;,
+                  &quot;originWarehouse&quot;: &quot;EDI-01&quot;,
+                  &quot;parcels&quot;: [ { &quot;tariffCode&quot;: &quot;TRF-1&quot;, &quot;weightKg&quot;: 500 } ]
+                }
+                &quot;&quot;&quot;;
+
+        //HAS THE SAME MANIFEST NUM AS test_MM
+<span class="fc" id="L213">        String test_KW = &quot;&quot;&quot;</span>
+                {
+                  &quot;manifestNo&quot;: &quot;3d2b2c5e-6e63-5e89-6d71-e7d7a6b1c5e8&quot;,
+                  &quot;carrier&quot;: { &quot;carrierId&quot;: &quot;9c9c9c66-4d3e-4f21-9a0b-1c2d3e4f5a6b&quot;, &quot;name&quot;: &quot;Kanye West&quot;, &quot;contactEmail&quot;: &quot;KanyeWest@gmil.com&quot; },
+                  &quot;dispatchDate&quot;: &quot;2026-11-19&quot;,
+                  &quot;originWarehouse&quot;: &quot;EDI-02&quot;,
+                  &quot;parcels&quot;: [ { &quot;tariffCode&quot;: &quot;TRF-3&quot;, &quot;weightKg&quot;: 50 } ]
+                }
+                &quot;&quot;&quot;;
+
+        //HAS DIFFERENT MANIFEST NUM
+<span class="fc" id="L224">        String test_FC = &quot;&quot;&quot;</span>
+                {
+                  &quot;manifestNo&quot;: &quot;7a4d6c8f-7a13-3f96-7e29-d2e2b1c9e8ec6&quot;,
+                  &quot;carrier&quot;: { &quot;carrierId&quot;: &quot;8c8c8cc77-4d3e-4f21-9a0b-1c2d3e4f5a6b&quot;, &quot;name&quot;: &quot;Fifty Cent&quot;, &quot;contactEmail&quot;: &quot;50cent@gmil.com&quot; },
+                  &quot;dispatchDate&quot;: &quot;2026-11-19&quot;,
+                  &quot;originWarehouse&quot;: &quot;EDI-03&quot;,
+                  &quot;parcels&quot;: [ { &quot;tariffCode&quot;: &quot;TRF-4&quot;, &quot;weightKg&quot;: 12 } ]
+                }
+                &quot;&quot;&quot;;
+
+<span class="fc" id="L234">        MvcResult ret = mvc.perform(post(&quot;/dispatch/manifests&quot;)</span>
+<span class="fc" id="L235">                        .contentType(MediaType.APPLICATION_JSON)</span>
+<span class="fc" id="L236">                        .content(test_MM))</span>
+<span class="fc" id="L237">                .andExpect(status().isCreated())</span>
+<span class="fc" id="L238">                .andExpect(jsonPath(&quot;$.manifestNo&quot;).value(&quot;3d2b2c5e-6e63-5e89-6d71-e7d7a6b1c5e8&quot;))</span>
+<span class="fc" id="L239">                .andReturn();</span>
+
+        //making sure that the content is all there before performing the duplicate manifest request
+<span class="fc" id="L242">        String shipment = JsonPath.read(ret.getResponse().getContentAsString(), &quot;$.shipmentRef&quot;);</span>
+<span class="fc" id="L243">        String uriFroShip = String.format(&quot;/shipments/%s&quot;, shipment);</span>
+<span class="fc" id="L244">        String uriToManiSR = String.format(&quot;/shipments/%s/manifest&quot;, shipment);</span>
+
+<span class="fc" id="L246">        mvc.perform(get(uriFroShip)).andExpect(status().isOk());</span>
+<span class="fc" id="L247">        mvc.perform(get(uriToManiSR)).andExpect(status().isOk());</span>
+
+<span class="fc" id="L249">        String carrierId = JsonPath.read(ret.getResponse().getContentAsString(), &quot;$.carrierId&quot;);</span>
+<span class="fc" id="L250">        String uriToCar = String.format(&quot;/carriers/%s/shipments&quot;, carrierId);</span>
+
+<span class="fc" id="L252">        mvc.perform(get(uriToCar)).andExpect(status().isOk());</span>
+
+<span class="fc" id="L254">        mvc.perform(post(&quot;/dispatch/manifests&quot;)</span>
+<span class="fc" id="L255">                        .contentType(MediaType.APPLICATION_JSON)</span>
+<span class="fc" id="L256">                        .content(test_MM))</span>
+<span class="fc" id="L257">                .andExpect(status().isConflict());</span>
+
+        //to test it is because of the manifest number
+<span class="fc" id="L260">        mvc.perform(post(&quot;/dispatch/manifests&quot;)</span>
+<span class="fc" id="L261">                        .contentType(MediaType.APPLICATION_JSON)</span>
+<span class="fc" id="L262">                        .content(test_FC))</span>
+<span class="fc" id="L263">                .andExpect(status().isCreated());</span>
+<span class="fc" id="L264">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

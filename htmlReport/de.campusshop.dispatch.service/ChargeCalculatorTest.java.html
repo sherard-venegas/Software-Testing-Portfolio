@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ChargeCalculatorTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">test test testing Coverage Results</a> &gt; <a href="index.source.html" class="el_package">de.campusshop.dispatch.service</a> &gt; <span class="el_source">ChargeCalculatorTest.java</span></div><h1>ChargeCalculatorTest.java</h1><pre class="source lang-java linenums">package de.campusshop.dispatch.service;
+
+
+import de.campusshop.dispatch.model.Tariff;
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+<span class="fc" id="L11">public class ChargeCalculatorTest {</span>
+
+<span class="fc" id="L13">    private final ChargeCalculator chargeCalculator = new ChargeCalculator();</span>
+
+    @Test
+    public void testCalculateCharge() {
+<span class="fc" id="L17">        BigDecimal firstWeight = new BigDecimal(&quot;1.00&quot;);</span>
+<span class="fc" id="L18">        BigDecimal secondWeight = new BigDecimal(&quot;99.00&quot;);</span>
+<span class="fc" id="L19">        BigDecimal thirdWeight = new BigDecimal(&quot;1000.00&quot;);</span>
+<span class="fc" id="L20">        BigDecimal fourthWeight = new BigDecimal(&quot;0.00&quot;);</span>
+<span class="fc" id="L21">        BigDecimal fifthWeight = new BigDecimal(&quot;-10.00&quot;);</span>
+<span class="fc" id="L22">        BigDecimal sixthWeight = new BigDecimal(&quot;-150.00&quot;);</span>
+
+        //Testing with simple tariff numbers with other place holders for the code and name
+        //This is done so that we do not need to worry about rounding in this portion
+<span class="fc" id="L26">        Tariff tariff = new Tariff(&quot;1&quot;, &quot;name&quot;, new BigDecimal(&quot;0&quot;), new BigDecimal(&quot;1&quot;),</span>
+                new BigDecimal(&quot;0.50&quot;));
+
+        //Expected and actual sums
+<span class="fc" id="L30">        BigDecimal expectedSum1 = new BigDecimal(&quot;1.50&quot;);</span>
+<span class="fc" id="L31">        BigDecimal actualSum1 = chargeCalculator.charge(tariff, firstWeight);</span>
+<span class="fc" id="L32">        BigDecimal expectedSum2 = new BigDecimal(&quot;148.50&quot;);</span>
+<span class="fc" id="L33">        BigDecimal actualSum2 = chargeCalculator.charge(tariff, secondWeight);</span>
+<span class="fc" id="L34">        BigDecimal expectedSum3 = new BigDecimal(&quot;1500.00&quot;);</span>
+<span class="fc" id="L35">        BigDecimal actualSum3 = chargeCalculator.charge(tariff, thirdWeight);</span>
+<span class="fc" id="L36">        BigDecimal expectedSum4 = new BigDecimal(&quot;0.00&quot;);</span>
+<span class="fc" id="L37">        BigDecimal actualSum4 = chargeCalculator.charge(tariff, fourthWeight);</span>
+<span class="fc" id="L38">        BigDecimal expectedSum5 = new BigDecimal(&quot;-15.00&quot;);</span>
+<span class="fc" id="L39">        BigDecimal actualSum5 = chargeCalculator.charge(tariff, fifthWeight);</span>
+<span class="fc" id="L40">        BigDecimal expectedSum6 = new BigDecimal(&quot;-225.00&quot;);</span>
+<span class="fc" id="L41">        BigDecimal actualSum6 = chargeCalculator.charge(tariff, sixthWeight);</span>
+
+        //testing
+<span class="fc" id="L44">        assertEquals(expectedSum1, actualSum1);</span>
+<span class="fc" id="L45">        assertEquals(expectedSum2, actualSum2);</span>
+<span class="fc" id="L46">        assertEquals(expectedSum3, actualSum3);</span>
+<span class="fc" id="L47">        assertEquals(expectedSum4, actualSum4);</span>
+<span class="fc" id="L48">        assertEquals(expectedSum5, actualSum5);</span>
+<span class="fc" id="L49">        assertEquals(expectedSum6, actualSum6);</span>
+<span class="fc" id="L50">    }</span>
+
+    @Test
+    public void testCalculateChargeRounding() {
+        //has more weights and tariffs as to test the different kinds of ways
+        //that rounding to 2 decimal places can come from
+<span class="fc" id="L56">        BigDecimal firstWeight = new BigDecimal(&quot;1.00&quot;);</span>
+<span class="fc" id="L57">        BigDecimal secondWeight = new BigDecimal(&quot;99.00&quot;);</span>
+<span class="fc" id="L58">        BigDecimal thirdWeight = new BigDecimal(&quot;1000.00&quot;);</span>
+<span class="fc" id="L59">        BigDecimal fourthWeight = new BigDecimal(&quot;0.00&quot;);</span>
+<span class="fc" id="L60">        BigDecimal fifthWeight = new BigDecimal(&quot;-10.00&quot;);</span>
+<span class="fc" id="L61">        BigDecimal sixthWeight = new BigDecimal(&quot;-150.00&quot;);</span>
+<span class="fc" id="L62">        BigDecimal seventhWeight = new BigDecimal(&quot;15000.0&quot;);</span>
+<span class="fc" id="L63">        BigDecimal eigthWeight = new BigDecimal(&quot;15000.0000000000001&quot;);</span>
+
+        //Testing with simple tariff numbers with other place holders for the code and name
+        //This is done so that we do not need to worry about rounding in this portion
+<span class="fc" id="L67">        Tariff tariff1 = new Tariff(&quot;1&quot;, &quot;name1&quot;, new BigDecimal(&quot;0&quot;), new BigDecimal(&quot;1&quot;),</span>
+                new BigDecimal(&quot;0.5050238402431&quot;));
+<span class="fc" id="L69">        Tariff tariff2 = new Tariff(&quot;2&quot;, &quot;name2&quot;, new BigDecimal(&quot;0&quot;), new BigDecimal(&quot;1.5012345&quot;),</span>
+                new BigDecimal(&quot;0.50&quot;));
+<span class="fc" id="L71">        Tariff tariff3 = new Tariff(&quot;2&quot;, &quot;name2&quot;, new BigDecimal(&quot;0&quot;), new BigDecimal(&quot;1&quot;),</span>
+                new BigDecimal(&quot;0.0&quot;));
+
+        //Expected and actual sums
+<span class="fc" id="L75">        BigDecimal expectedSum1 = new BigDecimal(&quot;1.51&quot;);</span>
+<span class="fc" id="L76">        BigDecimal actualSum1 = chargeCalculator.charge(tariff1, firstWeight);</span>
+<span class="fc" id="L77">        BigDecimal expectedSum2 = new BigDecimal(&quot;149.00&quot;);</span>
+<span class="fc" id="L78">        BigDecimal actualSum2 = chargeCalculator.charge(tariff1, secondWeight);</span>
+<span class="fc" id="L79">        BigDecimal expectedSum3 = new BigDecimal(&quot;1505.02&quot;);</span>
+<span class="fc" id="L80">        BigDecimal actualSum3 = chargeCalculator.charge(tariff1, thirdWeight);</span>
+<span class="fc" id="L81">        BigDecimal expectedSum4 = new BigDecimal(&quot;0.00&quot;);</span>
+<span class="fc" id="L82">        BigDecimal actualSum4 = chargeCalculator.charge(tariff1, fourthWeight);</span>
+<span class="fc" id="L83">        BigDecimal expectedSum5 = new BigDecimal(&quot;-15.05&quot;);</span>
+<span class="fc" id="L84">        BigDecimal actualSum5 = chargeCalculator.charge(tariff1, fifthWeight);</span>
+<span class="fc" id="L85">        BigDecimal expectedSum6 = new BigDecimal(&quot;-225.75&quot;);</span>
+<span class="fc" id="L86">        BigDecimal actualSum6 = chargeCalculator.charge(tariff1, sixthWeight);</span>
+
+<span class="fc" id="L88">        BigDecimal expectedSum7 = new BigDecimal(&quot;2.25&quot;);</span>
+<span class="fc" id="L89">        BigDecimal actualSum7 = chargeCalculator.charge(tariff2, firstWeight);</span>
+<span class="fc" id="L90">        BigDecimal expectedSum8 = new BigDecimal(&quot;222.93&quot;);</span>
+<span class="fc" id="L91">        BigDecimal actualSum8 = chargeCalculator.charge(tariff2, secondWeight);</span>
+<span class="fc" id="L92">        BigDecimal expectedSum9 = new BigDecimal(&quot;2251.85&quot;);</span>
+<span class="fc" id="L93">        BigDecimal actualSum9 = chargeCalculator.charge(tariff2, thirdWeight);</span>
+<span class="fc" id="L94">        BigDecimal expectedSum10 = new BigDecimal(&quot;0.00&quot;);</span>
+<span class="fc" id="L95">        BigDecimal actualSum10 = chargeCalculator.charge(tariff2, fourthWeight);</span>
+<span class="fc" id="L96">        BigDecimal expectedSum11 = new BigDecimal(&quot;-22.52&quot;);</span>
+<span class="fc" id="L97">        BigDecimal actualSum11 = chargeCalculator.charge(tariff2, fifthWeight);</span>
+<span class="fc" id="L98">        BigDecimal expectedSum12 = new BigDecimal(&quot;-337.78&quot;);</span>
+<span class="fc" id="L99">        BigDecimal actualSum12 = chargeCalculator.charge(tariff2, sixthWeight);</span>
+
+<span class="fc" id="L101">        BigDecimal expectedSum13and14 = new BigDecimal(&quot;15000.00&quot;);</span>
+<span class="fc" id="L102">        BigDecimal actualSum13 = chargeCalculator.charge(tariff3, seventhWeight);</span>
+<span class="fc" id="L103">        BigDecimal actualSum14 = chargeCalculator.charge(tariff3, eigthWeight);</span>
+
+
+<span class="fc" id="L106">        assertEquals(expectedSum1, actualSum1);</span>
+<span class="fc" id="L107">        assertEquals(expectedSum2, actualSum2);</span>
+<span class="fc" id="L108">        assertEquals(expectedSum3, actualSum3);</span>
+<span class="fc" id="L109">        assertEquals(expectedSum4, actualSum4);</span>
+<span class="fc" id="L110">        assertEquals(expectedSum5, actualSum5);</span>
+<span class="fc" id="L111">        assertEquals(expectedSum6, actualSum6);</span>
+<span class="fc" id="L112">        assertEquals(expectedSum7, actualSum7);</span>
+<span class="fc" id="L113">        assertEquals(expectedSum8, actualSum8);</span>
+<span class="fc" id="L114">        assertEquals(expectedSum9, actualSum9);</span>
+<span class="fc" id="L115">        assertEquals(expectedSum10, actualSum10);</span>
+<span class="fc" id="L116">        assertEquals(expectedSum11, actualSum11);</span>
+<span class="fc" id="L117">        assertEquals(expectedSum12, actualSum12);</span>
+<span class="fc" id="L118">        assertEquals(expectedSum13and14, actualSum13);</span>
+<span class="fc" id="L119">        assertEquals(expectedSum13and14, actualSum14);</span>
+<span class="fc" id="L120">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

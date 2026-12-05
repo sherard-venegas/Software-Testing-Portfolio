@@ -65,5 +65,6 @@ public class ShipmentQueryService {
         shipments.remove(shipmentRef);
 
         archive.remove(item.manifestKey());
+        log.info("Deleted shipment shipmentRef={}", shipmentRef);
     }
 }
