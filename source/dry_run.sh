@@ -11,7 +11,14 @@
 #   6. poll GET /actuator/health until UP
 #   7. drive marked request P3 (POST /dispatch/manifests) and check the response
 #   8. query the indexed shipment (GET /carriers/{carrierId}/shipments) and check it
-#   9. tear everything down again
+#   9. empty carrierID returns 400
+#   10. invalid email returns 400
+#   11. empty parcels returns 400
+#   12. parcel with 0 weight returns 400
+#   13. Non-existent shipment reference returns 404 for shipment request
+#   14. Non-existent shipment reference returns 404 for raw json request
+#   15. Non-existent shipment reference delete returns 404
+#   16. tear down
 #
 # Usage:
 #   ./dry_run.sh [options]
@@ -39,7 +46,7 @@ fi
 ok()   { echo "${GREEN}  OK${RESET}    $*"; }
 warn() { echo "${YELLOW}  WARN${RESET}  $*"; WARNINGS=$((WARNINGS + 1)); }
 fail() { echo "${RED}  FAIL${RESET}  $*"; }
-step() { echo; echo "${BOLD}[$1/9]${RESET} $2"; }
+step() { echo; echo "${BOLD}[$1/16]${RESET} $2"; }
 
 usage() { sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
 
@@ -217,8 +224,87 @@ request "P7" 200 \
     '"manifestNo":"4b1d2c3e-5f60-4a71-8b92-a3b4c5d6e7f8"' \
     -- "$BASE/carriers/9c8b7a65-4d3e-4f21-9a0b-1c2d3e4f5a6b/shipments"
 
-# ------------------------------------------------- 9: teardown / summary
-step 9 "teardown"
+# ------------------------------------------------- 9: Blank carrierID
+step 9 "POST without carrier.carrierId"
+request "N1" 400 \
+            '"errorCode":"VALIDATION_FAILED"' \
+            -- -X POST "$BASE/dispatch/manifests" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "manifestNo": "4b1d2c3e-5f60-4a71-8b92-a3b4c5d6e777",
+              "carrier": { "carrierId": "",
+                           "name": "Campus Couriers", "contactEmail": "ops@campus-couriers.example" },
+              "dispatchDate": "2026-11-20",
+              "originWarehouse": "EDI-01",
+              "parcels": [ { "tariffCode": "TRF-1", "weightKg": 2.5 },
+                           { "tariffCode": "TRF-2", "weightKg": 0.8 } ],
+              "carrierInternalNotes": "must be preserved in the archived manifest"
+            }'
+# ------------------------------------------------- 10: invalid email
+step 10 "POST with invalid email"
+request "N2" 400 \
+            '"errorCode":"VALIDATION_FAILED"' \
+            -- -X POST "$BASE/dispatch/manifests" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "manifestNo": "4b1d2c3e-5f60-4a71-8b92-a3b4c5d6e777",
+              "carrier": { "carrierId": "9c8b7a65-4d3e-4f21-9a0b-1c2d3e4f5a6b",
+                           "name": "Campus Couriers", "contactEmail": "ops" },
+              "dispatchDate": "2026-11-20",
+              "originWarehouse": "EDI-01",
+              "parcels": [ { "tariffCode": "TRF-1", "weightKg": 2.5 },
+                           { "tariffCode": "TRF-2", "weightKg": 0.8 } ],
+              "carrierInternalNotes": "must be preserved in the archived manifest"
+            }'
+# ------------------------------------------------- 11: invalid parcels(blank)
+step 11 "POST without parcels"
+request "N3" 400 \
+            '"errorCode":"VALIDATION_FAILED"' \
+            -- -X POST "$BASE/dispatch/manifests" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "manifestNo": "4b1d2c3e-5f60-4a71-8b92-a3b4c5d6e777",
+              "carrier": { "carrierId": "9c8b7a65-4d3e-4f21-9a0b-1c2d3e4f5a6b",
+                           "name": "Campus Couriers", "contactEmail": "ops" },
+              "dispatchDate": "2026-11-20",
+              "originWarehouse": "EDI-01",
+              "parcels": [],
+              "carrierInternalNotes": "must be preserved in the archived manifest"
+            }'
+# ------------------------------------------------- 12: parcel with 0 weight
+step 12 "POST with a parcel having 0 weight"
+request "N4" 400 \
+            '"errorCode":"VALIDATION_FAILED"' \
+            -- -X POST "$BASE/dispatch/manifests" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "manifestNo": "4b1d2c3e-5f60-4a71-8b92-a3b4c5d6e777",
+              "carrier": { "carrierId": "9c8b7a65-4d3e-4f21-9a0b-1c2d3e4f5a6b",
+                           "name": "Campus Couriers", "contactEmail": "ops" },
+              "dispatchDate": "2026-11-20",
+              "originWarehouse": "EDI-01",
+              "parcels": [ { "tariffCode": "TRF-1", "weightKg": 2.5 },
+                           { "tariffCode": "TRF-2", "weightKg": 0 } ],
+              "carrierInternalNotes": "must be preserved in the archived manifest"
+            }'
+# ------------------------------------------------- 13: non-existent shipment reference metadata
+step 13 "GET /shipments/00000000-0000-4000-8000-000000000000"
+request "N5" 404 \
+    '"errorCode":"SHIPMENT_NOT_FOUND"' \
+    -- "$BASE/shipments/00000000-0000-4000-8000-000000000000"
+# ------------------------------------------------- 14: non-existent Shipment reference manifest
+step 14 "GET /shipments/00000000-0000-4000-8000-000000000000/manifest"
+request "N6" 404 \
+    '"errorCode":"SHIPMENT_NOT_FOUND"' \
+    -- "$BASE/shipments/00000000-0000-4000-8000-000000000000/manifest"
+# ------------------------------------------------- 15: non-existent Shipment reference delete
+step 15 "DELETE /shipments/00000000-0000-4000-8000-000000000000"
+request "N7" 404 \
+    '"errorCode":"REQUEST_REJECTED"' \
+    -- -X DELETE "$BASE/shipments/" \
+    -d "00000000-0000-4000-8000-000000000000"
+# ------------------------------------------------- 16: teardown / summary
+step 16 "teardown"
 echo
 if [ "$KEEP" -eq 1 ]; then
     echo "kept running: $BASE and the compose environment"
@@ -231,6 +317,6 @@ fi
 if [ "$WARNINGS" -gt 0 ]; then
     echo "${YELLOW}${BOLD}RESULT: PASSED WITH ${WARNINGS} WARNING(S)${RESET} — read the WARN lines above before submitting."
 else
-    echo "${GREEN}${BOLD}RESULT: PASSED${RESET} — $TAR reproduces the marker's run end to end; finish with the checklist in Appendix H."
+    echo "${GREEN}${BOLD}RESULT: PASSED${RESET} — $TAR reproduces the marker's run end to end"
 fi
 exit 0

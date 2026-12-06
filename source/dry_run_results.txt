@@ -1,0 +1,242 @@
+
+[1/16] ./mvnw clean package && docker build
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------< de.campusshop:dispatch-manifest-hub >-----------------
+[INFO] Building dispatch-manifest-hub cw2
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.4.0:clean (default-clean) @ dispatch-manifest-hub ---
+[INFO] Deleting C:\Users\USER\OneDrive\Desktop\ILP-CW2-2\source\target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ dispatch-manifest-hub ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ dispatch-manifest-hub ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 40 source files with javac [debug parameters release 21] to target\classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ dispatch-manifest-hub ---
+[INFO] skip non existing resourceDirectory C:\Users\USER\OneDrive\Desktop\ILP-CW2-2\source\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ dispatch-manifest-hub ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 7 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.2:test (default-test) @ dispatch-manifest-hub ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running de.campusshop.dispatch.client.SimulationTariffClientTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.178 s -- in de.campusshop.dispatch.client.SimulationTariffClientTest
+[INFO] Running de.campusshop.dispatch.controller.ShipmentApiIntegrationTest
+Standard Commons Logging discovery in action with spring-jcl: please remove commons-logging.jar from classpath in order to avoid potential conflicts
+03:38:05.089 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [de.campusshop.dispatch.controller.ShipmentApiIntegrationTest]: ShipmentApiIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+03:38:05.419 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration de.campusshop.dispatch.DispatchApplication for test class de.campusshop.dispatch.controller.ShipmentApiIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.4.1)
+
+2026-12-06T03:38:06.373Z  INFO 52872 --- [dispatch-manifest-hub] [           main] d.c.d.c.ShipmentApiIntegrationTest       : Starting ShipmentApiIntegrationTest using Java 24.0.2 with PID 52872 (started by USER in C:\Users\USER\OneDrive\Desktop\ILP-CW2-2\source)
+2026-12-06T03:38:06.376Z  INFO 52872 --- [dispatch-manifest-hub] [           main] d.c.d.c.ShipmentApiIntegrationTest       : The following 1 profile is active: "inmemory"
+2026-12-06T03:38:09.726Z  INFO 52872 --- [dispatch-manifest-hub] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-06T03:38:09.727Z  INFO 52872 --- [dispatch-manifest-hub] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-06T03:38:09.751Z  INFO 52872 --- [dispatch-manifest-hub] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-06T03:38:09.777Z  INFO 52872 --- [dispatch-manifest-hub] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 48 ms
+2026-12-06T03:38:09.906Z  INFO 52872 --- [dispatch-manifest-hub] [           main] d.c.d.c.ShipmentApiIntegrationTest       : Started ShipmentApiIntegrationTest in 4.051 seconds (process running for 6.594)
+2026-12-06T03:38:11.788Z  INFO 52872 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Stored raw manifest with key manifests/9c8b7a65-4d3e-4f21-9a0b-1c2d3e4f5a6b/bceb2404-b162-4586-9d5e-213801565076.json
+2026-12-06T03:38:11.887Z  INFO 52872 --- [dispatch-manifest-hub] [           main] d.c.d.service.ShipmentQueryService       : Deleted shipment shipmentRef=bceb2404-b162-4586-9d5e-213801565076
+2026-12-06T03:38:11.902Z  INFO 52872 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Stored raw manifest with key manifests/9c8b7a65-4d3e-4f21-9a0b-1c2d3e4f5a6b/80f40540-3f8b-4a5c-94af-183b126c1129.json
+2026-12-06T03:38:11.912Z ERROR 52872 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Manifest number already exists, manifestNo=3d2b2c5e-6e63-5e89-6d71-e7d7a6b1c5e8
+2026-12-06T03:38:11.917Z  INFO 52872 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Stored raw manifest with key manifests/8c8c8cc77-4d3e-4f21-9a0b-1c2d3e4f5a6b/6c600551-ecf3-4462-9f16-8cfbb2e3fd2a.json
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.140 s -- in de.campusshop.dispatch.controller.ShipmentApiIntegrationTest
+[INFO] Running de.campusshop.dispatch.mapper.ManifestMapperTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in de.campusshop.dispatch.mapper.ManifestMapperTest
+[INFO] Running de.campusshop.dispatch.repository.DynamoShipmentRepositoryTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.964 s -- in de.campusshop.dispatch.repository.DynamoShipmentRepositoryTest
+[INFO] Running de.campusshop.dispatch.repository.S3ManifestArchiveTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.687 s -- in de.campusshop.dispatch.repository.S3ManifestArchiveTest
+[INFO] Running de.campusshop.dispatch.service.ChargeCalculatorTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in de.campusshop.dispatch.service.ChargeCalculatorTest
+[INFO] Running de.campusshop.dispatch.service.ShipmentRegistrationServiceTest
+2026-12-06T03:38:13.832Z ERROR 52872 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Manifest number already exists, manifestNo=3d2b2c5e-6e63-5e89-6d71-e7d7a6b1c5e8
+2026-12-06T03:38:13.841Z  INFO 52872 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Stored raw manifest with key manifests/9c8b7a65-4d3e-4f21-9a0b-1c2d3e4f5a6b/3ac0b2fc-4411-4512-ba46-17df3d1857d8.json
+2026-12-06T03:38:13.842Z  INFO 52872 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Stored raw manifest with key manifests/9c8b7a65-4d3e-4f21-9a0b-1c2d3e4f5a6b/3ac0b2fc-4411-4512-ba46-17df3d1857d8.json removed
+2026-12-06T03:38:13.847Z  INFO 52872 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Stored raw manifest with key manifests/9c8b7a65-4d3e-4f21-9a0b-1c2d3e4f5a6b/fd8f877b-4700-4395-9ec8-c2f88531559a.json
+2026-12-06T03:38:13.850Z  INFO 52872 --- [dispatch-manifest-hub] [           main] d.c.d.s.ShipmentRegistrationService      : Stored raw manifest with key manifests/9c8b7a65-4d3e-4f21-9a0b-1c2d3e4f5a6b/df764051-d475-4020-a4e3-100205cfca91.json
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.173 s -- in de.campusshop.dispatch.service.ShipmentRegistrationServiceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ dispatch-manifest-hub ---
+[INFO] Building jar: C:\Users\USER\OneDrive\Desktop\ILP-CW2-2\source\target\dispatch-manifest-hub-cw2.jar
+[INFO] 
+[INFO] --- spring-boot:3.4.1:repackage (repackage) @ dispatch-manifest-hub ---
+[INFO] Replacing main artifact C:\Users\USER\OneDrive\Desktop\ILP-CW2-2\source\target\dispatch-manifest-hub-cw2.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to C:\Users\USER\OneDrive\Desktop\ILP-CW2-2\source\target\dispatch-manifest-hub-cw2.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  20.801 s
+[INFO] Finished at: 2026-12-06T03:38:15Z
+[INFO] ------------------------------------------------------------------------
+[1A[1B[0G[?25l[+] Building 0.0s (0/1)                                    docker:desktop-linux
+[?25h[1A[0G[?25l[+] Building 0.2s (1/2)                                    docker:desktop-linux
+[36m => [internal] load build definition from Dockerfile                       0.0s
+[0m[36m => => transferring dockerfile: 543B                                       0.0s
+[0m => resolve image config for docker-image://docker.io/docker/dockerfile:1  0.1s
+[?25h[1A[1A[1A[1A[0G[?25l[+] Building 0.3s (1/2)                                    docker:desktop-linux
+[36m => [internal] load build definition from Dockerfile                       0.0s
+[0m[36m => => transferring dockerfile: 543B                                       0.0s
+[0m => resolve image config for docker-image://docker.io/docker/dockerfile:1  0.3s
+[?25h[1A[1A[1A[1A[0G[?25l[+] Building 0.5s (1/2)                                    docker:desktop-linux
+[36m => [internal] load build definition from Dockerfile                       0.0s
+[0m[36m => => transferring dockerfile: 543B                                       0.0s
+[0m => resolve image config for docker-image://docker.io/docker/dockerfile:1  0.4s
+[?25h[1A[1A[1A[1A[0G[?25l[+] Building 0.6s (1/2)                                    docker:desktop-linux
+[36m => [internal] load build definition from Dockerfile                       0.0s
+[0m[36m => => transferring dockerfile: 543B                                       0.0s
+[0m => resolve image config for docker-image://docker.io/docker/dockerfile:1  0.6s
+[?25h[1A[1A[1A[1A[0G[?25l[+] Building 0.6s (2/2)                                    docker:desktop-linux
+[36m => [internal] load build definition from Dockerfile                       0.0s
+[0m[36m => => transferring dockerfile: 543B                                       0.0s
+[0m[36m => resolve image config for docker-image://docker.io/docker/dockerfile:1  0.6s
+[0m[?25h[1A[1A[1A[1A[0G[?25l[+] Building 0.8s (3/3)                                    docker:desktop-linux
+[36m => [internal] load build definition from Dockerfile                       0.0s
+[0m[36m => => transferring dockerfile: 543B                                       0.0s
+[0m[36m => resolve image config for docker-image://docker.io/docker/dockerfile:1  0.6s
+[0m[36m => CACHED docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b  0.1s
+[0m[36m => => resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077  0.1s
+[0m[?25h[1A[1A[1A[1A[1A[1A[0G[?25l[+] Building 0.9s (3/5)                                    docker:desktop-linux
+[36m => [internal] load build definition from Dockerfile                       0.0s
+[0m[36m => => transferring dockerfile: 543B                                       0.0s
+[0m[36m => resolve image config for docker-image://docker.io/docker/dockerfile:1  0.6s
+[0m[36m => CACHED docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b  0.1s
+[0m[36m => => resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077  0.1s
+[0m => [internal] load metadata for docker.io/library/maven:3.9-eclipse-temu  0.0s
+ => [internal] load metadata for docker.io/library/eclipse-temurin:21-jre  0.0s
+[?25h[1A[1A[1A[1A[1A[1A[1A[1A[0G[?25l[+] Building 1.0s (3/5)                                    docker:desktop-linux
+[36m => [internal] load build definition from Dockerfile                       0.0s
+[0m[36m => => transferring dockerfile: 543B                                       0.0s
+[0m[36m => resolve image config for docker-image://docker.io/docker/dockerfile:1  0.6s
+[0m[36m => CACHED docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b  0.1s
+[0m[36m => => resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077  0.1s
+[0m => [internal] load metadata for docker.io/library/maven:3.9-eclipse-temu  0.2s
+ => [internal] load metadata for docker.io/library/eclipse-temurin:21-jre  0.2s
+[?25h[1A[1A[1A[1A[1A[1A[1A[1A[0G[?25l[+] Building 1.2s (3/5)                                    docker:desktop-linux
+[36m => [internal] load build definition from Dockerfile                       0.0s
+[0m[36m => => transferring dockerfile: 543B                                       0.0s
+[0m[36m => resolve image config for docker-image://docker.io/docker/dockerfile:1  0.6s
+[0m[36m => CACHED docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b  0.1s
+[0m[36m => => resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077  0.1s
+[0m => [internal] load metadata for docker.io/library/maven:3.9-eclipse-temu  0.3s
+ => [internal] load metadata for docker.io/library/eclipse-temurin:21-jre  0.3s
+[?25h[1A[1A[1A[1A[1A[1A[1A[1A[0G[?25l[+] Building 1.3s (4/5)                                    docker:desktop-linux
+[36m => [internal] load build definition from Dockerfile                       0.0s
+[0m[36m => => transferring dockerfile: 543B                                       0.0s
+[0m[36m => resolve image config for docker-image://docker.io/docker/dockerfile:1  0.6s
+[0m[36m => CACHED docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b  0.1s
+[0m[36m => => resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077  0.1s
+[0m[36m => [internal] load metadata for docker.io/library/maven:3.9-eclipse-temu  0.4s
+[0m => [internal] load metadata for docker.io/library/eclipse-temurin:21-jre  0.4s
+[?25h[1A[1A[1A[1A[1A[1A[1A[1A[0G[?25l[+] Building 1.4s (8/16)                                   docker:desktop-linux
+[36m => [internal] load .dockerignore                                          0.0s
+[0m[36m => => transferring context: 73B                                           0.0s
+[0m[36m => [build 1/6] FROM docker.io/library/maven:3.9-eclipse-temurin-21@sha25  0.0s
+[0m[36m => => resolve docker.io/library/maven:3.9-eclipse-temurin-21@sha256:99e6  0.0s
+[0m[36m => [stage-1 1/3] FROM docker.io/library/eclipse-temurin:21-jre@sha256:66  0.0s
+[0m[36m => => resolve docker.io/library/eclipse-temurin:21-jre@sha256:6685f53f44  0.0s
+[0m => [internal] load build context                                          0.0s
+[36m => => transferring context: 5.55kB                                        0.0s
+[0m[?25h[1A[1A[1A[1A[1A[1A[1A[1A[1A[0G[?25l[+] Building 1.6s (17/17) FINISHED                         docker:desktop-linux
+[36m => [internal] load build definition from Dockerfile                       0.0s
+[0m[36m => => transferring dockerfile: 543B                                       0.0s
+[0m[36m => resolve image config for docker-image://docker.io/docker/dockerfile:1  0.6s
+[0m[36m => CACHED docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b  0.1s
+[0m[36m => => resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077  0.1s
+[0m[36m => [internal] load metadata for docker.io/library/maven:3.9-eclipse-temu  0.4s
+[0m[36m => [internal] load metadata for docker.io/library/eclipse-temurin:21-jre  0.4s
+[0m[36m => [internal] load .dockerignore                                          0.0s
+[0m[36m => => transferring context: 73B                                           0.0s
+[0m[36m => [build 1/6] FROM docker.io/library/maven:3.9-eclipse-temurin-21@sha25  0.0s
+[0m[36m => => resolve docker.io/library/maven:3.9-eclipse-temurin-21@sha256:99e6  0.0s
+[0m[36m => [stage-1 1/3] FROM docker.io/library/eclipse-temurin:21-jre@sha256:66  0.0s
+[0m[36m => => resolve docker.io/library/eclipse-temurin:21-jre@sha256:6685f53f44  0.0s
+[0m[36m => [internal] load build context                                          0.0s
+[0m[36m => => transferring context: 5.55kB                                        0.0s
+[0m[36m => CACHED [stage-1 2/3] WORKDIR /app                                      0.0s
+[0m[36m => CACHED [build 2/6] WORKDIR /app                                        0.0s
+[0m[36m => CACHED [build 3/6] COPY pom.xml .                                      0.0s
+[0m[36m => CACHED [build 4/6] RUN mvn -q -B -DskipTests dependency:go-offline     0.0s
+[0m[36m => CACHED [build 5/6] COPY src ./src                                      0.0s
+[0m[36m => CACHED [build 6/6] RUN mvn -q -B -DskipTests clean package             0.0s
+[0m[36m => CACHED [stage-1 3/3] COPY --from=build /app/target/*.jar app.jar       0.0s
+[0m[36m => exporting to image                                                     0.1s
+[0m[36m => => exporting layers                                                    0.0s
+[0m[36m => => exporting manifest sha256:9a831ec3d92fc74d0303430677fa1d007b7fe58d  0.0s
+[0m[36m => => exporting config sha256:3a53e5daf3385701c9c1ff281ec30c1bc7507f19f5  0.0s
+[0m[36m => => exporting attestation manifest sha256:bc4cfe4731643e69c7398b2cab96  0.0s
+[0m[36m => => exporting manifest list sha256:755ced9828b03193408fab882702a6abef6  0.0s
+[0m[36m => => naming to docker.io/library/ilp:cw2                                 0.0s
+[0m[36m => => unpacking to docker.io/library/ilp:cw2                              0.0s
+[0m[?25h  OK    image ilp:cw2 built
+
+[2/16] docker save (the tar that goes into your submission zip)
+  OK    ilp_submission_image.tar written (146M)
+
+[3/16] docker rmi + docker load (the marker only ever sees the tar)
+  OK    image restored from the tar alone
+
+[4/16] docker compose up localstack + aws-init + tariff-service (marking mode)
+  OK    LocalStack up, bucket + table created, tariff service running
+
+[5/16] docker run on the Compose network (marker-style env vars)
+  OK    container ilp-marker-test running, service under test: http://localhost:32771
+
+[6/16] waiting for GET /actuator/health = UP (timeout 90s)
+  OK    service is UP
+
+[7/16] POST /dispatch/manifests (marked request P3)
+  OK    P3: 201 — response matches the spec sample
+
+[8/16] GET /carriers/{carrierId}/shipments (the shipment is indexed, P7)
+  OK    P7: 200 — response matches the spec sample
+
+[9/16] POST without carrier.carrierId
+  OK    N1: 400 — response matches the spec sample
+
+[10/16] POST with invalid email
+  OK    N2: 400 — response matches the spec sample
+
+[11/16] POST without parcels
+  OK    N3: 400 — response matches the spec sample
+
+[12/16] POST with a parcel having 0 weight
+  OK    N4: 400 — response matches the spec sample
+
+[13/16] GET /shipments/00000000-0000-4000-8000-000000000000
+  OK    N5: 404 — response matches the spec sample
+
+[14/16] GET /shipments/00000000-0000-4000-8000-000000000000/manifest
+  OK    N6: 404 — response matches the spec sample
+
+[15/16] DELETE /shipments/00000000-0000-4000-8000-000000000000
+  OK    N7: 404 — response matches the spec sample
+
+[16/16] teardown
+
+  OK    container and environment removed (the marker discards them too)
+RESULT: PASSED — ilp_submission_image.tar reproduces the marker's run end to end
